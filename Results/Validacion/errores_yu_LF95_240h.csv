@@ -1,0 +1,16 @@
+columna,norma,err_max,err_prom,t_err_max_h,ok
+Q_tot,puntual,3.4518824841127106e-05,1.4323163834492574e-07,240.0,True
+Q_L,puntual,5.494354550699157e-05,2.2798151662652102e-07,240.0,True
+Q_V,puntual,0.0,0.0,0.0,True
+Q_Vw,puntual,0.0,0.0,0.0,True
+Q_b,puntual,0.0,0.0,0.0,True
+Q_L_inst,puntual,0.00037209709545384903,0.00036686007685439914,6.0,False
+BOG,puntual,6.617539315283652e-05,2.7458669358023456e-07,240.0,True
+B_L,puntual,3.3095518393983814e-05,1.3732580246466313e-07,240.0,True
+V_L,puntual,0.0,0.0,0.0,True
+Tv_avg,puntual,0.0,0.0,0.0,True
+Tw_avg,puntual,0.0,0.0,0.0,True
+T_BOG,puntual,0.0,0.0,0.0,True
+Q_VL,max|ref|,1.925761121486915e-13,7.990710047663548e-16,0.0,True
+Q_env_w,max|ref|,1.9608172686396062e-05,8.136171239168491e-08,240.0,True
+Q_w_L,max|ref|,7.924244225207021e-07,3.2880681432394277e-09,240.0,True
