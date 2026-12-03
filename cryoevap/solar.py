@@ -1,4 +1,11 @@
-# Modelo solar con cielo despejado mismo que Wu et al. (2026) -> ASHRAE
+# Geometría solar e irradiancia sobre la pared y el techo del estanque.
+# El flujo del estudio usa irradiancia medida: perfil_radiacion, con datos de
+# INIA/DMC y del Explorador Solar.
+# De Wu et al. (2026) se usa solo la geometría solar (declinación, Ec. 10;
+# altitud solar, Ec. 8) y las componentes difusa y reflejada sobre la pared
+# (Ec. 3 y 4).
+# irradiancia_normal, irradiancia_techo e irradiancia_pared (cielo despejado
+# ASHRAE) no se usan en el estudio.
 
 import numpy as np
 
@@ -46,6 +53,11 @@ def altitud_solar(L, delta, H):
 
 def irradiancia_normal(A, B, beta1):
     """Irradiancia directa normal a los rayos I_DN [W/m2], cielo despejado.
+    Modelo de cielo despejado de Wu et al. (2026), con constantes A, B, C
+    (ASHRAE; reemplazado en 2009 por el modelo de profundidad óptica).
+    No se usa en el estudio; se conserva como alternativa verificada con
+    Çengel en notebooks/probar_rad_solar.ipynb (directa ≤ 0,1 %;
+    horizontal ≈ 1 % cerca del mediodía y mayor a primera hora).
     A [W/m2], B [-]: constantes ASHRAE del mes. beta1: altitud solar [grados].
     I_DN = A exp(-B / sin(beta1)). Wu et al. (2026), Ec. 5 (con k_L = 1).
     Vale 0 si el sol está bajo el horizonte (NOche)."""
@@ -57,6 +69,11 @@ def irradiancia_normal(A, B, beta1):
 
 def irradiancia_techo(A, B, C, beta1):
     """Irradiancia total sobre el techo (superficie horizontal) I_roof [W/m2].
+    Modelo de cielo despejado de Wu et al. (2026), con constantes A, B, C
+    (ASHRAE; reemplazado en 2009 por el modelo de profundidad óptica).
+    No se usa en el estudio; se conserva como alternativa verificada con
+    Çengel en notebooks/probar_rad_solar.ipynb (directa ≤ 0,1 %;
+    horizontal ≈ 1 % cerca del mediodía y mayor a primera hora).
     C [-]: razón difusa/directa. I_roof = I_DN (sin(beta1) + C).
     Wu et al. (2026), Ec. 2, 3 y 6 para superficie horizontal."""
     I_DN = irradiancia_normal(A, B, beta1)
@@ -67,6 +84,11 @@ def irradiancia_techo(A, B, C, beta1):
 def irradiancia_pared(A, B, C, rho_G, beta1): # Revisar, si usar promedio o no, o separar por radiación, en función del tiempo
     """Irradiancia total sobre la pared vertical I_wall [W/m2], promediada
     sobre toda la circunferencia (modelo axisimétrico).
+    Modelo de cielo despejado de Wu et al. (2026), con constantes A, B, C
+    (ASHRAE; reemplazado en 2009 por el modelo de profundidad óptica).
+    No se usa en el estudio; se conserva como alternativa verificada con
+    Çengel en notebooks/probar_rad_solar.ipynb (directa ≤ 0,1 %;
+    horizontal ≈ 1 % cerca del mediodía y mayor a primera hora).
     Como no a todo el estanque le da el mismo sol, se promedia sobre toda la circunferencia. 
     A [W/m2], B [-]: constantes ASHRAE del mes. C [-]: razón difusa/directa.
     rho_G [-]: reflectividad del suelo. beta1: altitud solar [grados].
