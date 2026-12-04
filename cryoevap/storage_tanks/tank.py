@@ -62,6 +62,11 @@ class Tank:
         # Solution object
         self.sol = None
 
+        # Radiacion solar, apagada por defecto (I = None => T_sol = T_air)
+        self.alpha_sol = 0.0   # [-]    absortividad solar de la superficie exterior
+        self.I_pared   = None  # [W/m2] funcion I_pared(t): irradiancia sobre la pared
+        self.I_techo   = None  # [W/m2] funcion I_techo(t): irradiancia sobre el techo (etapa 3)
+
         # Time interval in seconds to plot vapour temperature profile
         self.time_interval = 3600
 
@@ -73,7 +78,8 @@ class Tank:
                      'T_w_raw':[], 'T_V_raw': [], 'Q_b'     : [], 'Q_L_inst'  : []}
         pass
 
-    def set_EnvironmentalProps(self, T_avg_day = None, T_range_day = None, h_env = 15, p_anual = None, start_date = None):
+    def set_EnvironmentalProps(self, T_avg_day = None, T_range_day = None, h_env = 15, p_anual = None, start_date = None,
+                               alpha = 0.0, I_pared = None, I_techo = None):
         """
         Set environmental temperature and properties.
 
@@ -91,12 +97,19 @@ class Tank:
             p_anual     : Polynomial coefficients [a0, a1, a2] for annual temperature profile. 
                           The first coefficient a0 is the quadratic term, a1 is the linear term, and a2 is the constant term (array).
             start_date  : Start date for simulation (YYYY-MM-DD) for annual phase alignment (string)
+            alpha       : Absortividad solar de la superficie exterior [-] (default 0: sin sol)
+            I_pared     : Funcion I_pared(t) [W/m2], irradiancia sobre la pared; acepta escalar y arreglo (default None: sin sol)
+            I_techo     : Funcion I_techo(t) [W/m2], irradiancia sobre el techo (etapa 3; default None)
 
         Returns:
         --------
             None
 
         """
+        # h_o = h_env aparece dividiendo en T_sol = T_air + alpha*I/h_o: con sol se exige h_env > 0
+        if (I_pared is not None or I_techo is not None) and h_env == 0:
+            raise ValueError("Con radiacion solar se requiere h_env > 0 (T_sol = T_air + alpha*I/h_o, h_o = h_env)")
+
         # Set environmental temperature properties for the day
         self.T_env_avg_day = T_avg_day          # [K]
         self.range_env_day = T_range_day        # [K]
@@ -104,6 +117,9 @@ class Tank:
         self.poly_annual   = p_anual            # [a0, a1, a2] coefficients for the annual temperature polynomial
         self.h_env         = h_env              # [W/m^2K]
         self.start_date    = start_date         # [datetime] Start date of the simulation
+        self.alpha_sol     = alpha              # [-]    absortividad solar
+        self.I_pared       = I_pared            # [W/m2] I_pared(t)
+        self.I_techo       = I_techo            # [W/m2] I_techo(t)
 
         # Case 1: Just day temperature is set
         if p_anual is None:
@@ -136,7 +152,16 @@ class Tank:
             self.T_w = np.ones(len(self.r_grid)) * self.T_env(0)
 
         pass
-    
+
+    def T_sol_p(self, t):
+        """Temperatura sol-aire de la pared [K]:
+        T_sol,p(t) = T_air(t) + alpha*I_pared(t)/h_o, con h_o = h_env.
+        No es una temperatura real: solo entra en la BC exterior de la pared.
+        t: escalar o arreglo [s]. Sin sol (I_pared = None) devuelve T_env(t) exacto."""
+        if self.I_pared is None:
+            return self.T_env(t)                                              # I = 0: T_sol,p = T_air
+        return self.T_env(t) + self.alpha_sol * self.I_pared(t) / self.h_env  # T_air + alpha I_pared / h_o
+
     def set_HeatTransProps(self, U_L, U_V, T_air, Q_b_fixed=None, Q_roof=0, eta_w = 0, k_w = 0.1, rho_w = 50, cp_w = 1000, h_L = 0, T_init = True):  
         """
         Set separately tank heat transfer properties
@@ -233,7 +258,8 @@ class Tank:
         dr = (self.r_grid[1] - self.r_grid[0]) * (self.d_o - self.d_i) * 0.5
 
         Tw_0[0]  = (self.H_L * Tv_0[0] + Tw_0[1] * (4 * self.k_w / (2 * dr)) - Tw_0[2] * (self.k_w / (2 * dr))) / (3 * self.k_w / (2 * dr) + self.H_L)
-        Tw_0[-1] = (self.h_env * self.T_env(0) + Tw_0[-2] * (4 * self.k_w / (2 * dr)) - Tw_0[-3] * (self.k_w / (2 * dr))) / (3 * self.k_w / (2 * dr) + self.h_env)
+        # CI nodo exterior: h_o (T_sol,p(0) - T_N) = k_w (3T_N - 4T_{N-1} + T_{N-2})/(2 dr)  => despeje de T_N
+        Tw_0[-1] = (self.h_env * self.T_sol_p(0) + Tw_0[-2] * (4 * self.k_w / (2 * dr)) - Tw_0[-3] * (self.k_w / (2 * dr))) / (3 * self.k_w / (2 * dr) + self.h_env)
         
         # Concatenate initial conditions in a single vector
         IC = np.concatenate([[VL_0], Tv_0, Tw_0])
@@ -364,7 +390,8 @@ class Tank:
         # Boundary corrections
         T[0]  = (self.H_L * T_L + T[1] * (4 * self.k_w / (2 * dr)) - T[2] * (self.k_w / (2 * dr))) / (3 * self.k_w / (2 * dr) + self.H_L)
 
-        T[-1] = (self.h_env * self.T_env(t) + T[-2] * (4 * self.k_w / (2 * dr)) - T[-3] * (self.k_w / (2 * dr))) / (3 * self.k_w / (2 * dr) + self.h_env)
+        # BC exterior: h_o (T_sol,p - T_N) = k_w (3T_N - 4T_{N-1} + T_{N-2})/(2 dr)  => T_N = (h T_sol,p + 4c T_{N-1} - c T_{N-2})/(3c + h), c = k_w/(2 dr)
+        T[-1] = (self.h_env * self.T_sol_p(t) + T[-2] * (4 * self.k_w / (2 * dr)) - T[-3] * (self.k_w / (2 * dr))) / (3 * self.k_w / (2 * dr) + self.h_env)
 
         # Initialise temperature change vector
         dT = np.zeros(n) 
@@ -380,7 +407,8 @@ class Tank:
 
         # Boundary conditions
         dT[0]  = self.alpha_w * ( (self.H_L / (self.k_w * r[0])) * (T[0] - T_L) + (2*T[0] - 5*T[1] + 4*T[2] - T[3]) / dr**2 )
-        dT[-1] = self.alpha_w * ( (self.h_env / (self.k_w * r[-1])) * (self.T_env(t) - T[-1]) +  (2*T[-1] - 5*T[-2] + 4*T[-3] - T[-4]) / dr**2)
+        # dT_N/dt = a_w [ h_o/(k_w r_o) (T_sol,p - T_N) + (2T_N - 5T_{N-1} + 4T_{N-2} - T_{N-3})/dr^2 ]
+        dT[-1] = self.alpha_w * ( (self.h_env / (self.k_w * r[-1])) * (self.T_sol_p(t) - T[-1]) +  (2*T[-1] - 5*T[-2] + 4*T[-3] - T[-4]) / dr**2)
 
         return dT
 
@@ -435,7 +463,8 @@ class Tank:
 
     def Q_L_in_instant(self, t):
         """ Liquid heat ingress through the walls in W (instant) """
-        return self.U_L * self.A_L * (self.T_env(t) - self.cryogen.T_sat)
+        # Q_L,inst = U_L A_L (T_sol,p - T_sat): estacionario de la pared mojada con sol
+        return self.U_L * self.A_L * (self.T_sol_p(t) - self.cryogen.T_sat)
 
     def Q_w_i(self, t):
         """ Heat transferred directly to the vapour-liquid interface
