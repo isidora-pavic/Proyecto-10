@@ -16,7 +16,7 @@ from cryoevap.cryogens import Cryogen
 V_TANK  = 25000.0     # m3   enunciado, estanque Volta MAE
 A_RATIO = 0.5         # -    H/D, igual a Yu (notebook LF95); hipotesis, falta geometria real
 E_WALL  = 0.4572      # m    espesor perlita 18", igual a Yu (notebook LF95)
-LF_LIST = [0.9, 0.7]  # -    llenado inicial; CLAUDE.md: test entre 0,7 y 0,9
+LF_LIST = [0.9, 0.7]  # -    llenado inicial; test entre 0,7 y 0,9. 
 P_OP    = 101325      # Pa   isobarico 1 atm, Yu
 
 # Ambiente (INIA Mejillones 21-12-2025, cargar_inia, hora_reloj = etiqueta + 0,5 h)
