@@ -345,7 +345,8 @@ class Tank:
         # Compute the wall heating considering the wall heat partitioning.
         # (1-eta_w) is the fraction of the external vapour heat ingress
         # that is transferred in the vapour 
-        S_wall = (4*self.U_V*self.d_o/self.d_i**2) * (self.T_env(t) - T[1:-1]) * (1-self.eta_w)
+        # S_wall = (4 U_V d_o/d_i^2)(T_sol,p - T)(1 - eta_w): fuente en el vapor por la pared seca, con sol
+        S_wall = (4*self.U_V*self.d_o/self.d_i**2) * (self.T_sol_p(t) - T[1:-1]) * (1-self.eta_w)
     
         # Update dT
         dT[1:-1] = alpha*d2T_dz2 - (v_z-v_int) * dT_dz + (alpha/self.cryogen.k_V_avg) * S_wall
@@ -469,7 +470,8 @@ class Tank:
     def Q_w_i(self, t):
         """ Heat transferred directly to the vapour-liquid interface
         through the tank wall in contact to the vapour / W """
-        return self.U_V * self.A_V * self.eta_w * (self.T_env(t) - self.cryogen.Tv_avg)
+        # Q_w,i = U_V A_V eta_w (T_sol,p - Tv_avg): parte eta_w del calor de la pared seca, directo a la interfase
+        return self.U_V * self.A_V * self.eta_w * (self.T_sol_p(t) - self.cryogen.Tv_avg)
     
     def Q_env_w(self, T_w):
         """ Heat transferred from the environment to the external wall of the tank / W """
@@ -714,7 +716,8 @@ class Tank:
         # but reconstructed from the liquid volume
 
         # The driving force of Q_V is the average temperature
-        Q_V = self.U_V * (np.pi * self.d_o * (self.l - l_L)) *( self.T_env(self.sol.t) - self.data['Tv_avg']) 
+        # Q_V = U_V pi d_o (l - l_L) (T_sol,p(t) - Tv_avg): calor total por la pared seca, con sol (postproceso)
+        Q_V = self.U_V * (np.pi * self.d_o * (self.l - l_L)) *( self.T_sol_p(self.sol.t) - self.data['Tv_avg'])
         
         # Store reconstructed heat ingresses in the tank object
         self.data['Q_VL']     = np.array(Q_VL)
