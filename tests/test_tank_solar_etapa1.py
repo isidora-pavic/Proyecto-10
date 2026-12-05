@@ -1,6 +1,7 @@
 """Etapa 1 - Radiacion solar en la pared mojada (tests T2 a T7).
 
-Modelo (CLAUDE.md): T_sol,p(t) = T_air(t) + alpha*I_pared(t)/h_o, con h_o = h_env.
+Modelo sol-aire (solo en la BC exterior; T_air no cambia):
+T_sol,p(t) = T_air(t) + alpha*I_pared(t)/h_o, con h_o = h_env.
 En la etapa 1, T_sol,p reemplaza a T_env(t) solo en la pared mojada:
   tank.py:236 (CI del nodo exterior), 367 (BC exterior algebraica),
   383 (BC exterior diferencial) y 438 (Q_L_in_instant, postproceso).

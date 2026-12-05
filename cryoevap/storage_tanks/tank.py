@@ -163,7 +163,7 @@ class Tank:
         return self.T_env(t) + self.alpha_sol * self.I_pared(t) / self.h_env  # T_air + alpha I_pared / h_o
 
     def T_sol_t(self, t):
-        """Temperatura sol-aire del techo [K] (CLAUDE.md):
+        """Temperatura sol-aire del techo [K]:
         T_sol,t(t) = T_air(t) + alpha*I_techo(t)/h_o, con h_o = h_env (techo sin reflejada).
         t: escalar o arreglo [s]. Sin sol (I_techo = None) devuelve T_env(t) exacto."""
         if self.I_techo is None:

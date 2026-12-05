@@ -1,7 +1,7 @@
 """T1 - Regla de oro contra main (vale para las etapas 1, 2 y 3).
 
 Con la radiacion apagada, el tank.py de rad-solar debe reproducir el de main:
-sol.y completo y todo tank.data, con rtol 1e-8 (CLAUDE.md, regla de oro).
+sol.y completo y todo tank.data, con rtol 1e-8 (regla de oro).
 Se compara contra main y no contra los CSV base porque estos se guardaron con
 float_format="%.6g" (tank.py:806): solo 6 cifras, rtol 1e-8 imposible.
 
@@ -10,7 +10,7 @@ temporal (solo lectura; main no se modifica) y corrido en un subproceso, para
 que los dos paquetes `cryoevap` no choquen en el mismo interprete.
 
 Caso corto: parametros de scripts/caso_base_mejillones.py, t_f = 3 h, salida
-cada 60 s (CLAUDE.md: mismo t_f con y sin sol, salida fina en las primeras 3 h).
+cada 60 s (mismo t_f con y sin sol, salida fina en las primeras 3 h).
 Medido: 1,8 s (LF 0,9) y 3,4 s (LF 0,7) por corrida.
 
 Formas de apagar el sol (acordadas):
@@ -35,10 +35,10 @@ import pytest
 # referencia lo importa para reusar construir()/correr() con el cryoevap de main.
 
 ROOT = Path(__file__).resolve().parents[1]
-RTOL = 1e-8          # CLAUDE.md, regla de oro
+RTOL = 1e-8          # regla de oro
 T_F = 3 * 3600       # s, horizonte corto
 DT_SAL = 60          # s, salida fina
-LF_LIST = [0.9, 0.7] # CLAUDE.md: LF de prueba entre 0,7 y 0,9
+LF_LIST = [0.9, 0.7] # LF de prueba entre 0,7 y 0,9
 
 # ---- Parametros: copia exacta de scripts/caso_base_mejillones.py ----
 V_TANK, A_RATIO, E_WALL, P_OP = 25000.0, 0.5, 0.4572, 101325
