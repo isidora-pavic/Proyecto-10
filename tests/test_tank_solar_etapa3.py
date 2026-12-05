@@ -187,3 +187,27 @@ def test_T17_estacionario_robin(LF, sol, monkeypatch):
     print(f"\nT17 LF={LF} sol={sol}: err(dz)={err[0]:.2e}, err(dz/2)={err[1]:.2e}, razon={err[0] / err[1]:.2f}")
     assert err[0] < 1e-2
     assert 1.7 < err[0] / err[1] < 2.3
+
+
+# ---------- T18: diagnostico Q_roof (calor que entra por el techo, W) ----------
+
+@pytest.mark.parametrize("techo", ["Neumann", "Robin_U0"])
+def test_T18_Q_roof_cero(techo):
+    """Techo aislado (Neumann) o Robin con U_roof = 0: Q_roof = 0 exacto, aun con sol en el techo."""
+    kw = dict(roof_BC="Robin", U_roof=0.0) if techo == "Robin_U0" else {}
+    tk = construir(Tank, Cryogen, 0.9, alpha=ALPHA, I_pared=_I_constante, I_techo=_I_techo, **kw)
+    tk.evaporate(600)
+    np.testing.assert_array_equal(tk.data["Q_roof"], 0.0)
+
+
+@pytest.mark.parametrize("sol", [False, True])
+@pytest.mark.parametrize("LF", LF_LIST)
+def test_T18_Q_roof_robin(LF, sol):
+    """Robin: Q_roof = U_roof A_T (T_sol,t - T_N), con T_N de cada instante guardado.
+    Signo: > 0 hacia adentro, como Q_V y Q_L (el techo esta mas frio que T_sol,t)."""
+    tk = tanque_techo(LF, sol)
+    tk.evaporate(600)                                    # 11 salidas de 60 s
+    T_N = tk.data["T_V_raw"][-1]
+    esperado = tk.U_roof * tk.A_T * (tk.T_sol_t(tk.sol.t) - T_N)
+    np.testing.assert_allclose(tk.data["Q_roof"], esperado, rtol=1e-12)
+    assert np.all(tk.data["Q_roof"] > 0)

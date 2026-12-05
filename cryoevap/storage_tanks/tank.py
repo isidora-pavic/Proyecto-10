@@ -75,7 +75,8 @@ class Tank:
                      'Q_L'  : [], 'Q_V'    : [], 'Q_Vw'     : [], 'Q_env_w'   : [],
                      'Q_w_L': [], 'Q_tot'  : [], 'V_L'      : [], 'B_L'       : [],
                      'BOG'  : [], 'dV_L'   : [], 'Tw_avg'   : [], 'drho_V_avg': [],
-                     'T_w_raw':[], 'T_V_raw': [], 'Q_b'     : [], 'Q_L_inst'  : []}
+                     'T_w_raw':[], 'T_V_raw': [], 'Q_b'     : [], 'Q_L_inst'  : [],
+                     'Q_roof': []}
         pass
 
     def set_EnvironmentalProps(self, T_avg_day = None, T_range_day = None, h_env = 15, p_anual = None, start_date = None,
@@ -751,12 +752,21 @@ class Tank:
         # The driving force of Q_V is the average temperature
         # Q_V = U_V pi d_o (l - l_L) (T_sol,p(t) - Tv_avg): calor total por la pared seca, con sol (postproceso)
         Q_V = self.U_V * (np.pi * self.d_o * (self.l - l_L)) *( self.T_sol_p(self.sol.t) - self.data['Tv_avg'])
+
+        # Q_roof: calor que entra por el techo al vapor [W], > 0 hacia adentro (como Q_V y Q_L).
+        # Robin: Q_roof = U_roof A_T (T_sol,t(t) - T_N(t)); Neumann (techo aislado): 0.
+        if self.roof_BC == "Robin":
+            T_N = self.sol.y[len(self.z_grid), :]                      # T_N en cada instante guardado
+            Q_roof = self.U_roof * self.A_T * (self.T_sol_t(self.sol.t) - T_N)
+        else:
+            Q_roof = np.zeros(len(self.sol.t))
         
         # Store reconstructed heat ingresses in the tank object
         self.data['Q_VL']     = np.array(Q_VL)
         self.data['Q_L']      = np.array(Q_L_in)
         self.data['Q_V']      = np.array(Q_V)
         self.data['Q_Vw']     = np.array(Q_V) * self.eta_w
+        self.data['Q_roof']   = np.array(Q_roof)
         self.data['Q_env_w']  = np.array(Q_env_w)
         self.data['Q_w_L']    = np.array(Q_L_in) * -1
         self.data['Q_b']      = self.Q_b(self.sol.t)
