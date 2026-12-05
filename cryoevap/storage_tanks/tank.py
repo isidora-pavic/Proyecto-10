@@ -162,6 +162,18 @@ class Tank:
             return self.T_env(t)                                              # I = 0: T_sol,p = T_air
         return self.T_env(t) + self.alpha_sol * self.I_pared(t) / self.h_env  # T_air + alpha I_pared / h_o
 
+    def T_sol_t(self, t):
+        """Temperatura sol-aire del techo [K] (CLAUDE.md):
+        T_sol,t(t) = T_air(t) + alpha*I_techo(t)/h_o, con h_o = h_env (techo sin reflejada).
+        t: escalar o arreglo [s]. Sin sol (I_techo = None) devuelve T_env(t) exacto."""
+        if self.I_techo is None:
+            return self.T_env(t)                                              # I = 0: T_sol,t = T_air
+        return self.T_env(t) + self.alpha_sol * self.I_techo(t) / self.h_env  # T_air + alpha I_techo / h_o
+
+    def dT_sol_t_dt(self, t, delta=1.0):
+        """dT_sol,t/dt [K/s] por diferencia centrada con paso delta [s] (acordado: 1 s)."""
+        return (self.T_sol_t(t + delta) - self.T_sol_t(t - delta)) / (2 * delta)   # [T(t+d) - T(t-d)]/(2d)
+
     def set_HeatTransProps(self, U_L, U_V, T_air, Q_b_fixed=None, Q_roof=0, eta_w = 0, k_w = 0.1, rho_w = 50, cp_w = 1000, h_L = 0, T_init = True):  
         """
         Set separately tank heat transfer properties
@@ -245,12 +257,12 @@ class Tank:
         # Interfacial temperature
         Tv_0[0] = self.cryogen.T_sat
 
-        # Roof temperature
-        dz = self.z_grid[1] - self.z_grid[0]
-
-        # Robin BC initial condition
-        Tv_0[-1] = ((2 * self.U_roof * (1-self.eta_w) * dz * self.T_env(0)/self.cryogen.k_V_avg +
-                    4 * Tv_0[-2] - Tv_0[-3])/(3 + 2 * self.U_roof * (1-self.eta_w) * dz * self.cryogen.k_V_avg))
+        # CI del techo, solo con Robin (con Neumann T_N(0) = T_sat).
+        # (3 + 2Bi0) T_N = 2Bi0 T_sol,t(0) + 4T_{N-1} - T_{N-2},  Bi0 = U_roof dz / k_V  (sin 1 - eta_w)
+        if self.roof_BC == "Robin":
+            dz  = (self.z_grid[1] - self.z_grid[0]) * self.l_V   # [m] dzeta * l_V (antes adimensional)
+            Bi0 = self.U_roof * dz / self.cryogen.k_V_avg        # [-] k_V saturado en t = 0
+            Tv_0[-1] = (2 * Bi0 * self.T_sol_t(0) + 4 * Tv_0[-2] - Tv_0[-3]) / (3 + 2 * Bi0)
 
         # Initial wall temperature
         Tw_0 = np.ones(len(self.r_grid)) * self.T_w[0]
@@ -293,9 +305,10 @@ class Tank:
         # Returns RHS of ODE that governs the liquid volume
         return -1 / self.cryogen.rho_L * (Q_L_tot/dH_LV)
     
-    def sys_temperature(self, t, y):
+    def sys_temperature(self, t, y, dV_L=0.0):
         '''
         Method of lines for the vapour temperature
+        dV_L: dV_L/dt [m3/s], para dBi/dt en el techo Robin (default 0)
         '''
         # Define vapour temperature as de dependent variable
         T = y
@@ -357,9 +370,29 @@ class Tank:
         dT[0] = 0
 
         # 2nd order extrapolation
-        # Assumes that the wall heat flow partitioning also applies at the tank roof
         if self.roof_BC == "Robin":
-            dT[-1] = (4*dT[-2] - dT[-3])/(3 + 2 * self.U_roof * (1-self.eta_w) * dz)
+            # Robin en el techo: k_V dT/dz|_N = U_roof (T_sol,t - T_N)  ->  (3+2Bi) T_N = 2Bi T_sol,t + 4T_{N-1} - T_{N-2}
+            # Derivada en t: (3+2Bi) dT_N = 2Bi dT_sol,t + 4dT_{N-1} - dT_{N-2} + 2 (dBi/dt)(T_sol,t - T_N)
+            Bi  = self.U_roof * dz / self.cryogen.k_V_avg              # Bi = U_roof dz / k_V (dz en metros)
+            num = 4*dT[-2] - dT[-3]                                     # 4 dT_{N-1} - dT_{N-2}
+            den = 3.0                                                   # con Bi = 0: Neumann exacto
+            if Bi != 0:
+                k_V   = self.cryogen.k_V_avg
+                theta = self.T_sol_t(t) - T[-1]                         # T_sol,t - T_N
+                # dBi/dt = Bi (l_V'/l_V - k_avg'/k_avg),  l_V' = -dV_L/A_T,  k_avg' = simpson(k'(T) dT/dt)
+                T_k = np.maximum(T, self.cryogen.T_sat + 1e-3)          # fuera de T_sat (CoolProp), como cryogen.py:169-170
+                k_p = (CP.PropsSI('L', 'P', self.cryogen.P, 'T', T_k + 0.01, self.cryogen.name)
+                       - CP.PropsSI('L', 'P', self.cryogen.P, 'T', T_k, self.cryogen.name)) / 0.01  # k'(T) [W/m/K^2]
+                dT_sin_N = dT.copy()
+                dT_sin_N[-1] = 0.0
+                S0  = simpson(k_p * dT_sin_N, x = self.z_grid)          # k_avg' sin el aporte de dT_N
+                e_N = np.zeros(n)
+                e_N[-1] = 1.0
+                w_N = simpson(e_N, x = self.z_grid)                     # peso de Simpson del nodo N
+                l_V_p = -dV_L / self.A_T                                # dl_V/dt
+                num += 2*Bi*self.dT_sol_t_dt(t) + 2*Bi*theta*(l_V_p/L_dry - S0/k_V)
+                den += 2*Bi + 2*Bi*theta*w_N*k_p[-1]/k_V                # dT_N tambien esta en k_avg': se despeja
+            dT[-1] = num / den
         else:
             # Neumann boundary condition
             dT[-1] = (4*dT[-2] - dT[-3])/3
@@ -421,7 +454,7 @@ class Tank:
         dV = self.sys_liq_volume(t, y[0])
 
         # ODE system with nodal vapour temperature derivatives
-        dT_V =  self.sys_temperature(t, y[1:len(self.z_grid)+1])
+        dT_V =  self.sys_temperature(t, y[1:len(self.z_grid)+1], dV)   # dV: dV_L/dt, para dBi/dt del techo
 
         # Wall temperature derivative
         dT_w = self.sys_wall(t, y[1:])

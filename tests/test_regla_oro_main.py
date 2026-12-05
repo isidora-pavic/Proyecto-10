@@ -13,10 +13,12 @@ Caso corto: parametros de scripts/caso_base_mejillones.py, t_f = 3 h, salida
 cada 60 s (CLAUDE.md: mismo t_f con y sin sol, salida fina en las primeras 3 h).
 Medido: 1,8 s (LF 0,9) y 3,4 s (LF 0,7) por corrida.
 
-Tres formas de apagar el sol (acordadas):
+Formas de apagar el sol (acordadas):
   "I_None" : sin argumentos nuevos -> I_pared = I_techo = None
   "alpha0" : alpha = 0 con I = 500 W/m2 constante
   "I_cero" : alpha = 0,26 con I = 0
+  "techo_Neumann" (T13): sol solo en el techo, roof_BC = Neumann -> el techo lo ignora
+  "Robin_U0"           : sol solo en el techo, roof_BC = Robin con U_roof = 0 -> Bi = 0 = Neumann
 "alpha0" e "I_cero" fallan con TypeError hasta que set_EnvironmentalProps
 acepte alpha, I_pared e I_techo (tests antes que la implementacion).
 """
@@ -68,13 +70,16 @@ VARIANTES = {
     "I_None": {},
     "alpha0": dict(alpha=0.0, I_pared=_I_constante, I_techo=_I_constante),
     "I_cero": dict(alpha=0.26, I_pared=_I_cero, I_techo=_I_cero),
+    "techo_Neumann": dict(alpha=0.26, I_techo=_I_constante),
+    "Robin_U0": dict(roof_BC="Robin", U_roof=0.0, alpha=0.26, I_techo=_I_constante),
 }
 
 
-def construir(Tank, Cryogen, LF, **extra_env):
+def construir(Tank, Cryogen, LF, roof_BC=ROOF_BC, U_roof=U_ROOF, **extra_env):
     """Misma construccion que construir() de scripts/caso_base_mejillones.py,
     con salida cada DT_SAL. Recibe las clases para usar la misma funcion con
-    el cryoevap de main (subproceso) y el de rad-solar (este proceso)."""
+    el cryoevap de main (subproceso) y el de rad-solar (este proceso).
+    roof_BC y U_roof: por defecto, los del caso base (Neumann, 0)."""
     d_i = ((4 * V_TANK) / (np.pi * A_RATIO)) ** (1 / 3)
     d_o = d_i + 2 * E_WALL
     tk = Tank(d_i, d_o, V_TANK, LF)
@@ -90,8 +95,8 @@ def construir(Tank, Cryogen, LF, **extra_env):
     n_r = 1 + int(np.round((tk.d_o - tk.d_i) / (2 * DR), 0))
     tk.z_grid = np.linspace(0, 1, n_z)
     tk.r_grid = np.linspace(0, 1, n_r)
-    tk.U_roof = U_ROOF
-    tk.roof_BC = ROOF_BC
+    tk.U_roof = U_roof
+    tk.roof_BC = roof_BC
     tk.time_interval = DT_SAL
     return tk
 
