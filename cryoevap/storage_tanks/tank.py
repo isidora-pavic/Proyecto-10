@@ -156,7 +156,7 @@ class Tank:
     def T_sol_p(self, t):
         """Temperatura sol-aire de la pared [K]:
         T_sol,p(t) = T_air(t) + alpha*I_pared(t)/h_o, con h_o = h_env.
-        No es una temperatura real: solo entra en la BC exterior de la pared.
+        No es una temperatura real: solo entra en la BC exterior de la pared (es para simplificar la adición del sol al modelo).
         t: escalar o arreglo [s]. Sin sol (I_pared = None) devuelve T_env(t) exacto."""
         if self.I_pared is None:
             return self.T_env(t)                                              # I = 0: T_sol,p = T_air
