@@ -101,46 +101,47 @@ def balance_masa(tk):
             "err_rel_liq": (dm_L - int_BL) / dm_L}
 
 
-OUT_DIR.mkdir(parents=True, exist_ok=True)
-resumen = []
-for LF in LF_LIST:
-    out_csv = OUT_DIR / f"caso_base_LF{int(round(LF*100))}_240h.csv"
-    if out_csv.exists():
-        raise FileExistsError(f"{out_csv} ya existe; no se sobrescribe")
-    tk, n_z, n_r = construir(LF)
-    print(f"\n=== LF = {LF}  (n_z = {n_z}, n_r = {n_r}, roof_BC = {tk.roof_BC}, U_roof = {tk.U_roof}) ===")
-    ok0, h_max = verificar_T_env(tk)
-    b0, tau = tk.b_l_dot * 3600, tk.tau      # antes de evaporate: usan LF inicial y T_air
-    print(f"  Evaporacion inicial b_l_dot = {b0:.3f} kg/h ; tau = {tau:.1f} s ({tau/3600:.2f} h)")
+if __name__ == "__main__":      # permite importar construir() sin lanzar el caso base
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    resumen = []
+    for LF in LF_LIST:
+        out_csv = OUT_DIR / f"caso_base_LF{int(round(LF*100))}_240h.csv"
+        if out_csv.exists():
+            raise FileExistsError(f"{out_csv} ya existe; no se sobrescribe")
+        tk, n_z, n_r = construir(LF)
+        print(f"\n=== LF = {LF}  (n_z = {n_z}, n_r = {n_r}, roof_BC = {tk.roof_BC}, U_roof = {tk.U_roof}) ===")
+        ok0, h_max = verificar_T_env(tk)
+        b0, tau = tk.b_l_dot * 3600, tk.tau      # antes de evaporate: usan LF inicial y T_air
+        print(f"  Evaporacion inicial b_l_dot = {b0:.3f} kg/h ; tau = {tau:.1f} s ({tau/3600:.2f} h)")
 
-    t0 = time.perf_counter()
-    tk.evaporate(3600 * T_SIM_H)
-    dt = time.perf_counter() - t0
-    print(f"  Tiempo de simulacion: {dt:.1f} s ({dt/60:.2f} min)")
-    # Chequeo de la CI del techo (tank.py:227): con U_roof = 0 debe ser T_sat
-    T_N0 = tk.data["T_V_raw"][-1, 0]
-    print(f"  T_techo(0) = {T_N0:.6f} K ; T_sat = {tk.cryogen.T_sat:.6f} K ; "
-          f"dif = {T_N0 - tk.cryogen.T_sat:.2e} K")
-    tk.export_data(str(out_csv))
+        t0 = time.perf_counter()
+        tk.evaporate(3600 * T_SIM_H)
+        dt = time.perf_counter() - t0
+        print(f"  Tiempo de simulacion: {dt:.1f} s ({dt/60:.2f} min)")
+        # Chequeo de la CI del techo (tank.py:227): con U_roof = 0 debe ser T_sat
+        T_N0 = tk.data["T_V_raw"][-1, 0]
+        print(f"  T_techo(0) = {T_N0:.6f} K ; T_sat = {tk.cryogen.T_sat:.6f} K ; "
+              f"dif = {T_N0 - tk.cryogen.T_sat:.2e} K")
+        tk.export_data(str(out_csv))
 
-    t_h = tk.data["Time"] / 3600
-    m_ult = t_h >= T_SIM_H - 24
-    bog = tk.data["BOG"][m_ult] * 3600
-    hr = (T0_H + t_h[m_ult]) % 24
-    print(f"  BOG ultimo dia [kg/h]: medio = {bog.mean():.3f}, max = {bog.max():.3f} "
-          f"({hr[bog.argmax()]:.1f} h reloj), min = {bog.min():.3f} ({hr[bog.argmin()]:.1f} h reloj)")
+        t_h = tk.data["Time"] / 3600
+        m_ult = t_h >= T_SIM_H - 24
+        bog = tk.data["BOG"][m_ult] * 3600
+        hr = (T0_H + t_h[m_ult]) % 24
+        print(f"  BOG ultimo dia [kg/h]: medio = {bog.mean():.3f}, max = {bog.max():.3f} "
+              f"({hr[bog.argmax()]:.1f} h reloj), min = {bog.min():.3f} ({hr[bog.argmin()]:.1f} h reloj)")
 
-    bm = balance_masa(tk)
-    print(f"  Masa: m0 = {bm['m0_kg']:.6e} kg, m0-mf = {bm['m0-mf_kg']:.3f} kg, "
-          f"int BOG = {bm['int_BOG_kg']:.3f} kg")
-    print(f"  err rel (sobre masa evaporada) = {bm['err_rel_evap']:.3e} ; sobre m0 = {bm['err_rel_m0']:.3e} ; "
-          f"solo liquido (rho_L dV_L vs int B_L) = {bm['err_rel_liq']:.3e}")
-    resumen.append({"LF": LF, "n_z": n_z, "t_sim_s": dt, "b_l_dot0_kgh": b0, "tau_s": tau,
-                    "T_env0_ok": ok0, "h_max_Tenv": h_max, "BOG_med_kgh": bog.mean(),
-                    "BOG_max_kgh": bog.max(), "BOG_min_kgh": bog.min(), **bm})
+        bm = balance_masa(tk)
+        print(f"  Masa: m0 = {bm['m0_kg']:.6e} kg, m0-mf = {bm['m0-mf_kg']:.3f} kg, "
+              f"int BOG = {bm['int_BOG_kg']:.3f} kg")
+        print(f"  err rel (sobre masa evaporada) = {bm['err_rel_evap']:.3e} ; sobre m0 = {bm['err_rel_m0']:.3e} ; "
+              f"solo liquido (rho_L dV_L vs int B_L) = {bm['err_rel_liq']:.3e}")
+        resumen.append({"LF": LF, "n_z": n_z, "t_sim_s": dt, "b_l_dot0_kgh": b0, "tau_s": tau,
+                        "T_env0_ok": ok0, "h_max_Tenv": h_max, "BOG_med_kgh": bog.mean(),
+                        "BOG_max_kgh": bog.max(), "BOG_min_kgh": bog.min(), **bm})
 
-res_csv = OUT_DIR / "resumen_caso_base_240h.csv"
-if res_csv.exists():
-    raise FileExistsError(f"{res_csv} ya existe; no se sobrescribe")
-pd.DataFrame(resumen).to_csv(res_csv, index=False)
-print(f"\nResultados en {OUT_DIR}")
+    res_csv = OUT_DIR / "resumen_caso_base_240h.csv"
+    if res_csv.exists():
+        raise FileExistsError(f"{res_csv} ya existe; no se sobrescribe")
+    pd.DataFrame(resumen).to_csv(res_csv, index=False)
+    print(f"\nResultados en {OUT_DIR}")
