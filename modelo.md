@@ -511,8 +511,8 @@ $\varepsilon_w$, $\eta_w$ y las propiedades de la pared son los valores del caso
 
 ### 3.8 Diferencias entre las ecuaciones del modelo y el código
 
-- **Techo:** $q_{roof}$ (Ec. 28) depende de la temperatura del vapor en el techo, que es parte de lo que se calcula. El código resuelve esto de forma aproximada, por lo que la condición (27c) no se cumple exacta. El error equivale a hasta 1,4 K en el caso C. Es la condición más sensible a la discretización y afecta a los casos con techo conductor, B y C.
-- **Área de la pared mojada:** en la Ec. (19), el calor que pasa de la pared al líquido se multiplica por el área interior ($d_i$). El código la multiplica por el área exterior ($d_o$), que es 2,3 % mayor, y por eso evapora 2,3 % más. Afecta igual a los casos A, B y C.
+- **Techo:** $q_{roof}$ (Ec. 28) depende de la temperatura del vapor en el techo, que es parte de lo que se calcula. El código resuelve esto de forma aproximada, por lo que la condición (27c) no se cumple exacta. El error equivale a hasta 1,4 K en el caso C, y es menor a 0,006 K en el caso B.
+- **Área de la pared mojada:** en la Ec. (19), el calor que pasa de la pared al líquido se multiplica por el área interior ($d_i$). El código la multiplica por el área exterior ($d_o$), que es 2,3 % mayor, por lo que el calor que entra al líquido por la pared mojada también es 2,3 % mayor. Afecta igual a los casos A, B y C.
 - **Cara interior de la pared:** en vez de $T_w(r_i) = T_L$ (Ec. 18b), el código usa una condición convectiva con $h_L$ = 147,3 W/(m²·K). El efecto es de 0,06 %.
 - **Vapor:** $v_z$ se calcula sin $\dot Q_{VL}$ y con la densidad del vapor saturado. En la Ec. (25), el transporte usa $v_z$ menos la velocidad con que baja la interfaz, y $\alpha_V$ y $k_V$ se promedian en la altura en vez de evaluarse a $\bar T_V$.
 - **Inicio en B y C:** el nodo del techo parte de la condición de borde del techo y no de $T_{sat}$ (Ec. 27a).

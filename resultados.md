@@ -41,7 +41,7 @@ El BOG máximo, que corresponde al momento en que se genera la mayor cantidad de
 
 ![BOG con y sin sol](figs/fig_resultado_principal.png)
 
-*BOG horario del último día para los casos B (sin sol) y C (con sol). Horas en UTC−4.*
+*BOG horario del último día para los casos A, B y C. Horas en UTC−4.*
 
 
 **De dónde sale cada valor**
