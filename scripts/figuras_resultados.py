@@ -1,6 +1,9 @@
 """Figuras y tablas de resultados a partir de las corridas YA guardadas (no simula, no modifica el modelo).
 
 Comando:  .\\.venv\\Scripts\\python.exe scripts/figuras_resultados.py
+Opciones: --salida CARPETA   escribe en CARPETA/figs/ y CARPETA/Results/Mejillones/resumen/
+          --entrada CARPETA  lee las corridas de CARPETA/Results/Mejillones/corridas_sol/
+          (sin opciones: rutas del repo, como abajo)
 
 Lee (solo lectura), en Results/Mejillones/corridas_sol/:
   LF90_{A,B,C}_240h.csv, LF70_{A,B,C}_300h.csv          corridas largas (salida cada 1 h)
@@ -232,7 +235,31 @@ def chequeo(R):
     return ok
 
 
+def configurar_rutas(salida=None, entrada=None):
+    """--salida y --entrada: carpetas raiz con la misma estructura que el repo.
+    salida:  figuras en salida/figs/ y tablas en salida/Results/Mejillones/resumen/.
+    entrada: corridas leidas de entrada/Results/Mejillones/corridas_sol/.
+    Sin argumentos, las rutas no cambian."""
+    global IN_DIR, FIG_DIR, RES_DIR, SALIDAS
+    if entrada is not None:
+        IN_DIR = Path(entrada).resolve() / IN_DIR.relative_to(ROOT)
+    if salida is not None:
+        base = Path(salida).resolve()
+        FIG_DIR = base / FIG_DIR.relative_to(ROOT)
+        RES_DIR = base / RES_DIR.relative_to(ROOT)
+        SALIDAS = {k: (FIG_DIR if p.parent == ROOT / "figs" else RES_DIR) / p.name for k, p in SALIDAS.items()}
+
+
 def main():
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--salida", metavar="CARPETA", default=None,
+                    help="carpeta raiz de salida: CARPETA/figs/ y CARPETA/Results/Mejillones/resumen/ (default: el repo)")
+    ap.add_argument("--entrada", metavar="CARPETA", default=None,
+                    help="carpeta raiz de entrada: lee CARPETA/Results/Mejillones/corridas_sol/ (default: el repo)")
+    args = ap.parse_args()
+    configurar_rutas(args.salida, args.entrada)
+
     # ---- Bloque 1: no sobrescribir ----
     existentes = [str(p) for p in SALIDAS.values() if p.exists()]
     if existentes:
@@ -249,7 +276,7 @@ def main():
         print("AVISO: algun valor difiere de la referencia")
 
     # ---- Bloque 4: escribir ----
-    FIG_DIR.mkdir(exist_ok=True)
+    FIG_DIR.mkdir(parents=True, exist_ok=True)
     RES_DIR.mkdir(parents=True, exist_ok=True)
     R.to_csv(SALIDAS["tabla_res"], index=False)
     V.to_csv(SALIDAS["tabla_ver"], index=False)

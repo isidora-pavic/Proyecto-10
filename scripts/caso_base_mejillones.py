@@ -1,5 +1,10 @@
 """Caso base Mejillones (25.000 m3) SIN radiacion solar, 240 h desde t0 = 8,908 h reloj.
 Estructura de scripts/validar_yu_LF95.py. No modifica tank.py.
+
+Uso:  python scripts/caso_base_mejillones.py                    (escribe en Results/Mejillones/)
+      python scripts/caso_base_mejillones.py --salida CARPETA   (escribe en CARPETA/Results/Mejillones/) 
+      Para reproducir sin sobrescribir los resultados del repositorio, usa --salida
+No sobrescribe: si una salida existe, se detiene.
 """
 import sys, time
 from pathlib import Path
@@ -24,9 +29,9 @@ T_AIR   = 294.5292    # K    T_amb media del dia
 T_AVG   = 294.5292    # K    ajuste sinusoidal por minimos cuadrados (A)
 T_RANGE = 10.3609     # K    ajuste: rango completo = 2*amp (tank.py usa 0.5*range)
 T0_H    = 8.908       # h    hora reloj UTC-4 del cruce ascendente del ajuste (T_env(0)=T_avg)
-H_ENV   = 10.84706    # W/m2K calc_U_h_coeffs.ipynb, conv. forzada VDI, v = 5,015 m/s
+H_ENV   = 10.84706    # W/m2K notebooks/calc_U_h_coeffs_mejillones.ipynb, conv. forzada VDI, v = 5,015 m/s
 
-# Coeficientes (calc_U_h_coeffs.ipynb con V=25000, T_air=294,53 K, v=5,015 m/s)
+# Coeficientes (notebooks/calc_U_h_coeffs_mejillones.ipynb con V=25000, T_air=294,53 K, v=5,015 m/s)
 U_L     = 8.81086e-2  # W/m2K U_FC VDI
 U_V     = 8.81086e-2  # W/m2K = U_L, misma pared (Yu)
 U_B     = 8.78862e-2  # W/m2K iteracion del fondo
@@ -102,6 +107,13 @@ def balance_masa(tk):
 
 
 if __name__ == "__main__":      # permite importar construir() sin lanzar el caso base
+    import argparse
+    ap = argparse.ArgumentParser(description="Caso base Mejillones sin radiacion (LF 0,9 y 0,7, 240 h).")
+    ap.add_argument("--salida", metavar="CARPETA", default=None,
+                    help="carpeta raiz de salida; se escribe en CARPETA/Results/Mejillones/ (default: el repo)")
+    args = ap.parse_args()
+    if args.salida is not None:
+        OUT_DIR = Path(args.salida).resolve() / OUT_DIR.relative_to(ROOT)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     resumen = []
     for LF in LF_LIST:

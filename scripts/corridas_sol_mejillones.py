@@ -10,6 +10,7 @@ No modifica tank.py. No sobrescribe: si alguna salida existe, se detiene ANTES d
 
 Uso:  python scripts/corridas_sol_mejillones.py                     (LF 0,9: 240 h; LF 0,7: 300 h)
       python scripts/corridas_sol_mejillones.py --horas 0.9=240 0.7=360
+      python scripts/corridas_sol_mejillones.py --salida CARPETA   (escribe en CARPETA/Results/Mejillones/corridas_sol/)
 """
 import argparse
 import sys
@@ -85,23 +86,27 @@ def balance_combinado(tk, fino):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--horas", nargs="*", default=[], help="LF=horas, p. ej. 0.9=240 0.7=360")
+    ap.add_argument("--salida", metavar="CARPETA", default=None,
+                    help="carpeta raiz de salida; se escribe en CARPETA/Results/Mejillones/corridas_sol/ (default: el repo)")
+    args = ap.parse_args()
     horas = dict(HORAS)
-    for par in ap.parse_args().horas:
+    for par in args.horas:
         lf, h = par.split("=")
         horas[float(lf)] = int(h)
+    out_dir = OUT_DIR if args.salida is None else Path(args.salida).resolve() / OUT_DIR.relative_to(ROOT)
 
     # Nombres de salida y chequeo de no sobrescritura ANTES de simular
     salidas = {}
     for LF, h in horas.items():
         tag = f"LF{round(LF * 100)}"
         for caso in CASOS:
-            salidas[(LF, caso)] = (OUT_DIR / f"{tag}_{caso}_{h}h.csv",
-                                   OUT_DIR / f"{tag}_{caso}_fino_{T_FINO_H}h_dt{DT_FINO}.csv")
-    res_csv = OUT_DIR / ("resumen_corridas_sol_" + "_".join(f"LF{round(l*100)}-{h}h" for l, h in horas.items()) + ".csv")
+            salidas[(LF, caso)] = (out_dir / f"{tag}_{caso}_{h}h.csv",
+                                   out_dir / f"{tag}_{caso}_fino_{T_FINO_H}h_dt{DT_FINO}.csv")
+    res_csv = out_dir / ("resumen_corridas_sol_" + "_".join(f"LF{round(l*100)}-{h}h" for l, h in horas.items()) + ".csv")
     existentes = [p for par in salidas.values() for p in par if p.exists()] + ([res_csv] if res_csv.exists() else [])
     if existentes:
         raise FileExistsError("No se sobrescribe; ya existen: " + ", ".join(map(str, existentes)))
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    out_dir.mkdir(parents=True, exist_ok=True)
 
     I_p, I_t = funciones_sol()
     resumen = []
@@ -139,7 +144,7 @@ def main():
             resumen.append(fila)
 
     pd.DataFrame(resumen).to_csv(res_csv, index=False)
-    print(f"\nResultados en {OUT_DIR}")
+    print(f"\nResultados en {out_dir}")
 
 
 if __name__ == "__main__":
