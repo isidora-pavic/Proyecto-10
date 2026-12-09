@@ -192,22 +192,26 @@ Las ecuaciones describen el modelo de Yu et al. (2026) con la incorporación de 
 El BOG sale del balance de masa de todo el estanque:
 
 $$
-  \dot{B} = \dot{B}_L - \rho_V \frac{dV_V}{dt} - V_V \frac{d\rho_V}{dt} \tag{1}
+  \dot B = \dot B_L - \rho_V\,\frac{dV_V}{dt} - V_V\,\frac{d\rho_V}{dt} \tag{1}
 $$
-
-$$\dot B = \dot B_L - \rho_V\,\frac{dV_V}{dt} - V_V\,\frac{d\rho_V}{dt} \tag{1}$$
 
 donde $\rho_V$ se evalúa a la temperatura promedio del vapor, $\bar T_V = \frac{1}{\ell_V}\int_0^{\ell_V} T_V\,dz$. Como el volumen total del estanque es constante, $V_L + V_V = V_T$ y por lo tanto $dV_V/dt = -dV_L/dt$.
 
 La tasa de evaporación sale del balance del líquido, donde todo el calor que entra se usa en evaporar (supuesto 1):
 
-$$\dot B_L = \frac{\dot Q_{L,tot}}{\Delta H_{LV}} = -\rho_L\,\frac{dV_L}{dt} \tag{2}$$
+$$
+  \dot B_L = \frac{\dot Q_{L,tot}}{\Delta H_{LV}} = -\rho_L\,\frac{dV_L}{dt} \tag{2}
+$$
 
-$$\dot Q_{L,tot} = \dot Q_{L,i} + \dot Q_b + \dot Q_{VL} + \dot Q_{w,int} \tag{3}$$
+$$
+\dot Q_{L,tot} = \dot Q_{L,i} + \dot Q_b + \dot Q_{VL} + \dot Q_{w,int} \tag{3}
+$$
 
 El calor del vapor al líquido se calcula con la ley de Fourier en la interfaz:
 
-$$\dot Q_{VL} = \frac{\pi d_i^2}{4}\,k_V\,\frac{\partial T_V}{\partial z}\bigg|_{z=0} \tag{4}$$
+$$
+\dot Q_{VL} = \frac{\pi d_i^2}{4}\,k_V\,\frac{\partial T_V}{\partial z}\bigg|_{z=0} \tag{4}
+$$
 
 ### 3.2 Temperatura del aire y radiación solar
 
@@ -215,7 +219,9 @@ $$\dot Q_{VL} = \frac{\pi d_i^2}{4}\,k_V\,\frac{\partial T_V}{\partial z}\bigg|_
 
 - La temperatura del aire sigue una sinusoide de período 24 h (supuesto 7):
 
-$$T_{air}(t) = T_{avg} + \frac{\Delta T}{2}\,\sin(\omega t), \qquad \omega = \frac{2\pi}{86\,400\ \text{s}} \tag{5}$$
+$$
+T_{air}(t) = T_{avg} + \frac{\Delta T}{2}\,\sin(\omega t), \qquad \omega = \frac{2\pi}{86\,400\ \text{s}} \tag{5}
+$$
 
 - $T_{avg}$ es la temperatura media del día y $\Delta T$ es la diferencia entre la máxima y la mínima. Sus valores están en la sección 3.7.
 - El tiempo $t$ parte en la hora de reloj $t_0$, cuando la sinusoide cruza $T_{avg}$ subiendo.
