@@ -191,9 +191,9 @@ Las ecuaciones describen el modelo de Yu et al. (2026) con la incorporación de 
 
 El BOG sale del balance de masa de todo el estanque:
 
-```math
-\dot{B} = \dot{B}_L - \rho_V \frac{dV_V}{dt} - V_V \frac{d\rho_V}{dt} \qquad (1)
-```
+$$
+  \dot{B} = \dot{B}_L - \rho_V \frac{dV_V}{dt} - V_V \frac{d\rho_V}{dt} \tag{1}
+$$
 
 $$\dot B = \dot B_L - \rho_V\,\frac{dV_V}{dt} - V_V\,\frac{d\rho_V}{dt} \tag{1}$$
 
