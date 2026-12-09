@@ -192,23 +192,16 @@ Las ecuaciones describen el modelo de Yu et al. (2026) con la incorporación de 
 El BOG sale del balance de masa de todo el estanque:
 
 $$
-  \dot B = \dot B_L - \rho_V\,\frac{dV_V}{dt} - V_V\,\frac{d\rho_V}{dt} \tag{1}
-$$
-
-$$
 \dot{B} = \dot{B}_L - \rho_V \frac{dV_V}{dt} - V_V \frac{d\rho_V}{dt} \qquad (1)
 $$
 
-```math
-\dot{B} = \dot{B}_L - \rho_V \frac{dV_V}{dt} - V_V \frac{d\rho_V}{dt} \qquad (1)
-```
 
 donde $\rho_V$ se evalúa a la temperatura promedio del vapor, $\bar T_V = \frac{1}{\ell_V}\int_0^{\ell_V} T_V\,dz$. Como el volumen total del estanque es constante, $V_L + V_V = V_T$ y por lo tanto $dV_V/dt = -dV_L/dt$.
 
 La tasa de evaporación sale del balance del líquido, donde todo el calor que entra se usa en evaporar (supuesto 1):
 
 $$
-  \dot B_L = \frac{\dot Q_{L,tot}}{\Delta H_{LV}} = -\rho_L\,\frac{dV_L}{dt} \tag{2}
+  \dot B_L = \frac{\dot Q_{L,tot}}{\Delta H_{LV}} = -\rho_L\,\frac{dV_L}{dt} \qqua (2)
 $$
 
 $$
