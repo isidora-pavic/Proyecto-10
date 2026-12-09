@@ -195,6 +195,14 @@ $$
   \dot B = \dot B_L - \rho_V\,\frac{dV_V}{dt} - V_V\,\frac{d\rho_V}{dt} \tag{1}
 $$
 
+$$
+\dot{B} = \dot{B}_L - \rho_V \frac{dV_V}{dt} - V_V \frac{d\rho_V}{dt} \qquad (1)
+$$
+
+```math
+\dot{B} = \dot{B}_L - \rho_V \frac{dV_V}{dt} - V_V \frac{d\rho_V}{dt} \qquad (1)
+```
+
 donde $\rho_V$ se evalúa a la temperatura promedio del vapor, $\bar T_V = \frac{1}{\ell_V}\int_0^{\ell_V} T_V\,dz$. Como el volumen total del estanque es constante, $V_L + V_V = V_T$ y por lo tanto $dV_V/dt = -dV_L/dt$.
 
 La tasa de evaporación sale del balance del líquido, donde todo el calor que entra se usa en evaporar (supuesto 1):
@@ -204,7 +212,7 @@ $$
 $$
 
 $$
-\dot Q_{L,tot} = \dot Q_{L,i} + \dot Q_b + \dot Q_{VL} + \dot Q_{w,int} \tag{3}
+  \dot Q_{L,tot} = \dot Q_{L,i} + \dot Q_b + \dot Q_{VL} + \dot Q_{w,int} \tag{3}
 $$
 
 El calor del vapor al líquido se calcula con la ley de Fourier en la interfaz:
