@@ -6,23 +6,9 @@
 
 ### 1.1 Sistema y fronteras
 
-- **Sistema:** estanque cilíndrico vertical de amoníaco líquido criogénico, con aislación de perlita y presión constante (isobárico). Aplicación a un tanque de 25 000 m³, caso Volta MAE Mejillones, bajo alta radiación solar.
-- **Regiones del modelo:**
-    - líquido;
-    - vapor;
-    - pared mojada (en contacto con el líquido);
-    - pared seca (en contacto con el vapor);
-    - techo;
-    - fondo;
-    - interfaz líquido–vapor.
-- **Entradas:**
-    - temperatura ambiente $T_{air}(t)$;
-    - irradiancia sobre la pared $I_{wall}(t)$;
-    - irradiancia sobre el techo $I_{roof}(t)$.
-- **Salidas:**
-    - tasa de evaporación $\dot B_L(t)$;
-    - gas de evaporación (BOG) $\dot B(t)$;
-    - perfiles de temperatura en la pared $T_w(t,r)$ y en el vapor $T_V(t,z)$.
+El sistema es un estanque cilíndrico vertical de amoníaco líquido criogénico, con aislación de perlita y presión constante (isobárico). Se aplica a un estanque de 25 000 m³, el caso Volta MAE en Mejillones, bajo alta radiación solar. El modelo lo divide en líquido, vapor, pared mojada (en contacto con el líquido), pared seca (en contacto con el vapor), techo, fondo e interfaz líquido–vapor.
+
+Las entradas son la temperatura del aire $T_{air}(t)$ y la irradiancia sobre la pared $I_{wall}(t)$ y sobre el techo $I_{roof}(t)$. Las salidas son la tasa de evaporación $\dot B_L(t)$, el gas de evaporación (BOG) $\dot B(t)$ y los perfiles de temperatura en la pared $T_w(t,r)$ y en el vapor $T_V(t,z)$.
 
 ### 1.2 Fenómenos considerados
 
@@ -204,6 +190,10 @@ Las ecuaciones describen el modelo de Yu et al. (2026) con la incorporación de 
 ### 3.1 Balances de masa y evaporación
 
 El BOG sale del balance de masa de todo el estanque:
+
+```math
+\dot B = \dot B_L - \rho_V\,\frac{dV_V}{dt} - V_V\,\frac{d\rho_V}{dt} \tag{1}
+```
 
 $$\dot B = \dot B_L - \rho_V\,\frac{dV_V}{dt} - V_V\,\frac{d\rho_V}{dt} \tag{1}$$
 
@@ -463,7 +453,7 @@ $\varepsilon_w$, $\eta_w$ y las propiedades de la pared son los valores del caso
 - Huerta, F. y Vesovic, V. (2019a). A realistic vapour phase heat transfer model for the weathering of LNG stored in large tanks. *Energy, 174*, 280–291. https://doi.org/10.1016/j.energy.2019.02.174
 - Huerta, F. y Vesovic, V. (2019b). Analytical solutions for the isobaric evaporation of pure cryogens in storage tanks. *International Journal of Heat and Mass Transfer, 143*, Artículo 118536. https://doi.org/10.1016/j.ijheatmasstransfer.2019.118536
 - Huerta, F. y Vesovic, V. (2025). CryoEvap: An open-source software to simulate the evaporation of cryogenic liquids in vertically orientated storage tanks. *SoftwareX, 30*, Artículo 102099. https://doi.org/10.1016/j.softx.2025.102099
-- INIA. Red agrometeorológica, estación Mejillones (Dirección Meteorológica de Chile, código 230022). Datos del 21-12-2025. https://www.agrometeorologia.cl/RD# 
+- INIA. Red agrometeorológica, estación Mejillones (Dirección Meteorológica de Chile, código 230022). Datos del 21-12-2025. https://www.agrometeorologia.cl/RD#
 - Kanoğlu, M., Çengel, Y. A. y Cimbala, J. M. (2019). *Fundamentals and Applications of Renewable Energy*. McGraw Hill. Cap. 3.
 - Ministerio de Energía y Departamento de Geofísica, Universidad de Chile. *Explorador de Energía Solar* (modelo de transferencia radiativa v2.0). Datos del 21-12-2016. https://solar.minenergia.cl/exploracion 
 - Wu, X., Tang, H., Chen, Q., Guo, C., Fan, F., Kong, D., Ding, R. y Zhao, D. (2026). Performance evaluation of radiative cooling for reducing the evaporation rate of LNG tank. *International Communications in Heat and Mass Transfer, 170*, Artículo 110030. https://doi.org/10.1016/j.icheatmasstransfer.2025.110030
