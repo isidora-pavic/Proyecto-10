@@ -195,23 +195,22 @@ $$
 \dot{B} = \dot{B}_L - \rho_V \frac{dV_V}{dt} - V_V \frac{d\rho_V}{dt} \qquad (1)
 $$
 
-
-donde $\rho_V$ se evalúa a la temperatura promedio del vapor, $\bar T_V = \frac{1}{\ell_V}\int_0^{\ell_V} T_V\,dz$. Como el volumen total del estanque es constante, $V_L + V_V = V_T$ y por lo tanto $dV_V/dt = -dV_L/dt$.
+donde $\rho_V$ se evalúa a la temperatura promedio del vapor, $\bar T_V = \frac{1}{\ell_V}\int_0^{\ell_V} T_V dz$. Como el volumen total del estanque es constante, $V_L + V_V = V_T$ y por lo tanto $dV_V/dt = -dV_L/dt$.
 
 La tasa de evaporación sale del balance del líquido, donde todo el calor que entra se usa en evaporar (supuesto 1):
 
 $$
-  \dot B_L = \frac{\dot Q_{L,tot}}{\Delta H_{LV}} = -\rho_L\,\frac{dV_L}{dt} \qqua (2)
+\dot B_L = \frac{\dot Q_{L,tot}}{\Delta H_{LV}} = -\rho_L\,\frac{dV_L}{dt} \qquad (2)
 $$
 
 $$
-  \dot Q_{L,tot} = \dot Q_{L,i} + \dot Q_b + \dot Q_{VL} + \dot Q_{w,int} \tag{3}
+\dot Q_{L,tot} = \dot Q_{L,i} + \dot Q_b + \dot Q_{VL} + \dot Q_{w,int} \qquad (3)
 $$
 
 El calor del vapor al líquido se calcula con la ley de Fourier en la interfaz:
 
 $$
-\dot Q_{VL} = \frac{\pi d_i^2}{4}\,k_V\,\frac{\partial T_V}{\partial z}\bigg|_{z=0} \tag{4}
+\dot Q_{VL} = \frac{\pi d_i^2}{4}\,k_V\,\frac{\partial T_V}{\partial z}\bigg|_{z=0} \qquad (4)
 $$
 
 ### 3.2 Temperatura del aire y radiación solar
@@ -221,7 +220,7 @@ $$
 - La temperatura del aire sigue una sinusoide de período 24 h (supuesto 7):
 
 $$
-T_{air}(t) = T_{avg} + \frac{\Delta T}{2}\,\sin(\omega t), \qquad \omega = \frac{2\pi}{86\,400\ \text{s}} \tag{5}
+T_{air}(t) = T_{avg} + \frac{\Delta T}{2}\,\sin(\omega t), \qquad \omega = \frac{2\pi}{86\,400\ \text{s}} \qquad (5)
 $$
 
 - $T_{avg}$ es la temperatura media del día y $\Delta T$ es la diferencia entre la máxima y la mínima. Sus valores están en la sección 3.7.
@@ -231,37 +230,52 @@ $$
 
 El modelo necesita la irradiancia que llega al techo, $I_{roof}$, y a la pared, $I_{wall}$. Se usa el modelo de Wu et al. (2026): la irradiancia sobre una superficie es la suma de la directa, la difusa y la reflejada por el suelo.
 
-$$I = I_D + I_d + I_R \tag{6}$$
+$$
+I = I_D + I_d + I_R \qquad (6)
+$$
 
 **Ángulos solares**
 
 - La posición del sol se describe con su altitud $\beta_1$ (ángulo entre los rayos y la horizontal) y su azimut $\alpha_1$. La superficie se describe con su inclinación $\beta_2$ (respecto de la horizontal) y su azimut $\alpha_2$. El ángulo de incidencia $\theta$ es el que forman los rayos con la normal de la superficie (Kanoğlu et al., 2019).
 - La altitud del sol depende de la latitud $L$, la declinación $\delta$ y el ángulo horario $\gamma_H$ (llamado $H$ en clases) (Kanoğlu et al., 2019; Wu et al., 2026, Ecs. 8 y 10):
 
-$$\sin\beta_1 = \cos L\,\cos\delta\,\cos\gamma_H + \sin L\,\sin\delta \tag{7}$$
+$$
+\sin\beta_1 = \cos L\,\cos\delta\,\cos\gamma_H + \sin L\,\sin\delta \qquad (7)
+$$
 
-$$\delta = 23{,}45°\,\sin\!\left[\frac{360°}{365}\,(284 + n)\right] \tag{8}$$
+$$
+\delta = 23{,}45°\,\sin\!\left[\frac{360°}{365}\,(284 + n)\right] \qquad (8)
+$$
 
-
-$$\gamma_H = 15°\,(t_{sol} - 12) \tag{9}$$
+$$
+\gamma_H = 15°\,(t_{sol} - 12) \qquad (9)
+$$
 
   donde $n$ es el día del año y $t_{sol}$ es la hora solar, en horas.
 - La hora solar se obtiene de la hora de reloj, $t_{reloj} = t_0 + t/3600$, corrigiendo por la diferencia entre la longitud local $L_{loc}$ y la del meridiano estándar del huso, $L_{ME}$, y por la ecuación del tiempo (Kanoğlu et al., 2019):
 
-$$t_{sol} = t_{reloj} + \frac{4\,(L_{ME} - L_{loc}) + EoT}{60} \tag{10}$$
+$$
+t_{sol} = t_{reloj} + \frac{4\,(L_{ME} - L_{loc}) + EoT}{60} \qquad (10)
+$$
 
-$$EoT = 9{,}87\sin 2\psi - 7{,}53\cos\psi - 1{,}5\sin\psi, \qquad \psi = \frac{360}{364}\,(n - 81) \tag{11}$$
+$$
+EoT = 9{,}87\sin 2\psi - 7{,}53\cos\psi - 1{,}5\sin\psi, \qquad \psi = \frac{360}{364}\,(n - 81) \qquad (11)
+$$
 
   con $EoT$ en minutos y las longitudes en grados oeste.
 - El ángulo de incidencia, para cualquier superficie (Kanoğlu et al., 2019), es:
 
-$$\cos\theta = \sin\beta_1\cos\beta_2 + \cos\beta_1\sin\beta_2\cos(\alpha_1 - \alpha_2) \tag{12}$$
+$$
+\cos\theta = \sin\beta_1\cos\beta_2 + \cos\beta_1\sin\beta_2\cos(\alpha_1 - \alpha_2) \qquad (12)
+$$
 
 **Irradiancia directa normal**
 
 - De los datos de la sección 1.5 se tienen las irradiancias horizontales directa $I_{DH}$ y difusa $I_{dH}$. La directa normal, que es la que llega perpendicular a los rayos, es (Wu et al., 2026, Ec. 6). Solo se calcula con el sol sobre el horizonte ($\beta_1 > 0$). De noche las irradiancias valen 0:
 
-$$I_{DN} = \frac{I_{DH}}{\sin\beta_1} \tag{13}$$
+$$
+I_{DN} = \frac{I_{DH}}{\sin\beta_1} \qquad (13)
+$$
 
 **Techo ($\beta_2 = 0°$, superficie horizontal)**
 
@@ -269,14 +283,18 @@ $$I_{DN} = \frac{I_{DH}}{\sin\beta_1} \tag{13}$$
 - El techo ve todo el cielo, así que recibe toda la difusa: el factor de vista del cielo, $F_{SS} = (1+\cos\beta_2)/2$, vale $1$ (Kanoğlu et al., 2019).
 - No ve el suelo, así que no recibe reflejada (Wu et al., 2026, Ec. 4).
 
-$$I_{roof} = I_{DH} + I_{dH} \tag{14}$$
+$$
+I_{roof} = I_{DH} + I_{dH} \qquad (14)
+$$
 
 **Pared ($\beta_2 = 90°$, superficie vertical)**
 
 - Con $\beta_2 = 90°$, la Ec. (12) da $\cos\theta = \cos\beta_1\cos(\alpha_1 - \alpha_2)$. La directa depende de $\alpha_2$, porque cada punto de la circunferencia mira hacia una dirección distinta.
 - Los puntos que miran hacia el sol reciben directa ($\cos\theta > 0$). Los del lado contrario quedan en sombra ($\cos\theta < 0$) y no reciben nada. Para que la directa no salga negativa se toma el máximo con 0:
 
-$$I_D = I_{DN}\,\max\!\big[\cos\beta_1\cos(\alpha_1 - \alpha_2),\; 0\big]$$
+$$
+I_D = I_{DN}\,\max\!\big[\cos\beta_1\cos(\alpha_1 - \alpha_2),\; 0\big]
+$$
 
 - La pared ve la mitad del cielo, por lo que $F_{SS} = 1/2$ y la difusa es $I_{dH}/2$ (Kanoğlu et al., 2019).
 - La otra mitad de lo que ve es el suelo, así que la reflejada es $\rho_G(I_{DH}+I_{dH})/2$ (Wu et al., 2026, Ec. 4).
@@ -287,11 +305,15 @@ $$I_D = I_{DN}\,\max\!\big[\cos\beta_1\cos(\alpha_1 - \alpha_2),\; 0\big]$$
 - El modelo tiene una sola temperatura de pared para cada radio y altura, sin depender del ángulo (Yu et al., 2026). No puede tener un lado caliente y otro frío, así que necesita un solo valor de irradiancia por instante (supuesto 11).
 - Por eso el sol se reparte por igual en toda la circunferencia, es decir, se promedia la irradiancia. La difusa y la reflejada son iguales en todos los puntos, así que solo la directa cambia. Con $x = \alpha_1 - \alpha_2$, su promedio es:
 
-$$\frac{1}{2\pi}\int_{-\pi/2}^{\pi/2} I_{DN}\cos\beta_1\cos x\,dx = \frac{I_{DN}\cos\beta_1}{\pi}$$
+$$
+\frac{1}{2\pi}\int_{-\pi/2}^{\pi/2} I_{DN}\cos\beta_1\cos x\,dx = \frac{I_{DN}\cos\beta_1}{\pi}
+$$
 
   La integral solo recorre la mitad iluminada, porque en el resto la directa vale 0. Se divide por $2\pi$ para promediar sobre toda la circunferencia.
 
-$$I_{wall} = \frac{I_{DN}\cos\beta_1}{\pi} + \frac{I_{dH}}{2} + \frac{\rho_G}{2}\,(I_{DH} + I_{dH}) \tag{15}$$
+$$
+I_{wall} = \frac{I_{DN}\cos\beta_1}{\pi} + \frac{I_{dH}}{2} + \frac{\rho_G}{2}\,(I_{DH} + I_{dH}) \qquad (15)
+$$
 
 - El calor total que entra a la pared es aproximadamente el mismo. La condición de borde exterior (sección 3.3) es lineal en la irradiancia, así que el calor total es la suma del que entra en cada punto, y esa suma no cambia si se reparte parejo. Lo que no se representa es que, en la realidad, el lado iluminado de la pared queda más caliente que el lado en sombra.
 
@@ -301,7 +323,9 @@ $$I_{wall} = \frac{I_{DN}\cos\beta_1}{\pi} + \frac{I_{dH}}{2} + \frac{\rho_G}{2}
 - Ese calor entra por la pared y el techo, y no se suma directo al calor que llega al líquido. Se lo calienta la superficie exterior y de ahí se conduce hacia adentro, como el calor que llega del aire.
 - Para simplificar las condiciones de borde, el calor absorbido se escribe como una temperatura equivalente, $T_{sol}$ (supuesto 15). Es solo una forma de escribirlo, el aire no se calienta ni la superficie llega a esa temperatura.
 
-$$T_{sol,w} = T_{air} + \frac{\alpha_s\,I_{wall}}{h_o}, \qquad T_{sol,roof} = T_{air} + \frac{\alpha_s\,I_{roof}}{h_o} \tag{16}$$
+$$
+T_{sol,w} = T_{air} + \frac{\alpha_s\,I_{wall}}{h_o}, \qquad T_{sol,roof} = T_{air} + \frac{\alpha_s\,I_{roof}}{h_o} \qquad (16)
+$$
 
 - Sin sol ($I = 0$), $T_{sol} = T_{air}$.
 
@@ -309,37 +333,51 @@ $$T_{sol,w} = T_{air} + \frac{\alpha_s\,I_{wall}}{h_o}, \qquad T_{sol,roof} = T_
 
 - La pared mojada es la parte de la pared que está en contacto con el líquido, entre $r_i$ y $r_o$. Solo conduce calor en dirección radial (supuesto 2), por lo que el balance de energía es una conducción transitoria 1D:
 
-$$\frac{\partial T_w}{\partial t} = \alpha_w\,\frac{1}{r}\,\frac{\partial}{\partial r}\!\left(r\,\frac{\partial T_w}{\partial r}\right) \tag{17}$$
+$$
+\frac{\partial T_w}{\partial t} = \alpha_w\,\frac{1}{r}\,\frac{\partial}{\partial r}\!\left(r\,\frac{\partial T_w}{\partial r}\right) \qquad (17)
+$$
 
   donde $\alpha_w = k_w/(\rho_w c_{p,w})$ es la difusividad de la pared. Se toma constante, evaluada a la temperatura promedio de la pared (Yu et al., 2026).
 
 - Condiciones inicial y de borde (Yu et al., 2026):
 
-$$T_w(0,r) = T_{air}(0) \tag{18a}$$
+$$
+T_w(0,r) = T_{air}(0) \qquad (18a)
+$$
 
-$$T_w(t,r_i) = T_L \tag{18b}$$
+$$
+T_w(t,r_i) = T_L \qquad (18b)
+$$
 
   - (18a): al comienzo la pared está en equilibrio con el aire.
   - (18b): la cara interior de la pared está a la temperatura del líquido.
 
 - En la cara exterior, el calor que se conduce hacia adentro es el que llega por convección del aire más el que absorbe la superficie del sol. No se acumula calor en la superficie (supuesto 15):
 
-$$k_w\,\frac{\partial T_w}{\partial r}\bigg|_{r=r_o} = h_o\,\big[T_{air}(t) - T_w(t,r_o)\big] + \alpha_s\,I_{wall}(t)$$
+$$
+k_w\,\frac{\partial T_w}{\partial r}\bigg|_{r=r_o} = h_o\,\big[T_{air}(t) - T_w(t,r_o)\big] + \alpha_s\,I_{wall}(t)
+$$
 
   Sacando $h_o$ como factor común y usando la Ec. (16), queda con la misma forma que en Yu et al. (2026), pero con $T_{sol,w}$ en lugar de $T_{air}$:
 
-$$k_w\,\frac{\partial T_w}{\partial r}\bigg|_{r=r_o} = h_o\,\big[T_{sol,w}(t) - T_w(t,r_o)\big] \tag{18c}$$
+$$
+k_w\,\frac{\partial T_w}{\partial r}\bigg|_{r=r_o} = h_o\,\big[T_{sol,w}(t) - T_w(t,r_o)\big] \qquad (18c)
+$$
 
 - El calor que pasa de la pared mojada al líquido se calcula con la ley de Fourier en la cara interior (Yu et al., 2026):
 
-$$\dot Q_{L,i} = k_w\,\frac{\partial T_w}{\partial r}\bigg|_{r=r_i} A_L, \qquad A_L = \frac{4V_L}{d_i} \tag{19}$$
+$$
+\dot Q_{L,i} = k_w\,\frac{\partial T_w}{\partial r}\bigg|_{r=r_i} A_L, \qquad A_L = \frac{4V_L}{d_i} \qquad (19)
+$$
 
   - $A_L$ es el área de la pared mojada. Sale de $A_L = \pi d_i \ell_L$ con $V_L = \pi d_i^2\ell_L/4$.
   - La altura mojada es $\ell_L = V_L/A_T$.
 
 - El calor que entra a la pared mojada desde el exterior (aire y sol) es el que pasa por su cara exterior, con el área exterior de la pared mojada, $A_{L,o} = \pi d_o\,\ell_L$:
 
-$$\dot Q_{L,o} = k_w\,\frac{\partial T_w}{\partial r}\bigg|_{r=r_o} A_{L,o} \tag{19b}$$
+$$
+\dot Q_{L,o} = k_w\,\frac{\partial T_w}{\partial r}\bigg|_{r=r_o} A_{L,o} \qquad (19b)
+$$
 
   Es distinto de $\dot Q_{L,i}$, porque la pared acumula calor. Solo $\dot Q_{L,i}$ llega al líquido (Ec. 3).
 
@@ -347,33 +385,45 @@ $$\dot Q_{L,o} = k_w\,\frac{\partial T_w}{\partial r}\bigg|_{r=r_o} A_{L,o} \tag
 
 - La pared seca no acumula calor (supuesto 3), por lo que el calor que entra desde el exterior se calcula con el coeficiente global $U_V$ (Yu et al., 2026). Sin sol sería $U_V A_V (T_{air} - \bar T_V)$. Con sol, a eso se suma la parte del calor absorbido que entra a la pared. No entra todo, porque una parte vuelve al aire por convección, y la fracción que entra es $U_V/h_o$:
 
-$$\dot Q_{V,o} = U_V\,A_V\,\big(T_{air} - \bar T_V\big) + \frac{U_V}{h_o}\,\alpha_s\,I_{wall}\,A_V$$
+$$
+\dot Q_{V,o} = U_V\,A_V\,\big(T_{air} - \bar T_V\big) + \frac{U_V}{h_o}\,\alpha_s\,I_{wall}\,A_V
+$$
 
   Sacando $U_V A_V$ como factor común y usando la Ec. (16), queda con $T_{sol,w}$ en lugar de $T_{air}$:
 
-$$\dot Q_{V,o} = U_V\,A_V\,\big(T_{sol,w} - \bar T_V\big), \qquad A_V = \pi d_o\,\ell_V \tag{20}$$
+$$
+\dot Q_{V,o} = U_V\,A_V\,\big(T_{sol,w} - \bar T_V\big), \qquad A_V = \pi d_o\,\ell_V \qquad (20)
+$$
 
   - $A_V$ es el área exterior de la pared seca y $\ell_V = V_V/A_T$ es la altura del vapor.
   - Se usa la temperatura promedio del vapor, $\bar T_V$, porque la diferencia $T_{sol,w} - T_V(z)$ cambia con la altura y $\dot Q_{V,o}$ es el calor total de toda la pared seca.
 
 - El calor que entra a la pared seca se reparte en dos con la fracción $\eta_w$ (Yu et al., 2026):
 
-$$\dot Q_{w,int} = \eta_w\,\dot Q_{V,o} \tag{21}$$
+$$
+\dot Q_{w,int} = \eta_w\,\dot Q_{V,o} \qquad (21)
+$$
 
-$$\dot Q_{V,i} = (1 - \eta_w)\,\dot Q_{V,o} \tag{22}$$
+$$
+\dot Q_{V,i} = (1 - \eta_w)\,\dot Q_{V,o} \qquad (22)
+$$
 
   - $\dot Q_{w,int}$ baja por la pared hasta la interfaz y evapora líquido. Entra en la Ec. (3).
   - $\dot Q_{V,i}$ calienta el vapor. Se usa en la ecuación del vapor (sección 3.6).
 
 - Para la ecuación del vapor, $\dot Q_{V,i}$ se necesita por unidad de volumen y a cada altura. En un tramo de altura $dz$ entra $(1-\eta_w)\,U_V\,\pi d_o\,(T_{sol,w} - T_V)\,dz$, y el vapor de ese tramo tiene un volumen $\frac{\pi d_i^2}{4}\,dz$. Dividiendo (Yu et al., 2026):
 
-$$\dot S_{w,V} = \frac{4\,(1-\eta_w)\,U_V\,d_o}{d_i^2}\,\big(T_{sol,w} - T_V\big) \tag{23}$$
+$$
+\dot S_{w,V} = \frac{4\,(1-\eta_w)\,U_V\,d_o}{d_i^2}\,\big(T_{sol,w} - T_V\big) \qquad (23)
+$$
 
 ### 3.5 Fondo
 
 - El fondo está expuesto al aire, no recibe sol y no acumula calor (supuesto 5). Se usa el coeficiente global de la pared mojada, $U_L$ (supuesto 4), con $T_{air}$ (Yu et al., 2026):
 
-$$\dot Q_b = U_L\,A_T\,\big(T_{air} - T_L\big) \tag{24}$$
+$$
+\dot Q_b = U_L\,A_T\,\big(T_{air} - T_L\big) \qquad (24)
+$$
 
 donde $A_T = \pi d_i^2/4$ es el área de la sección transversal del estanque.
 
@@ -383,21 +433,31 @@ donde $A_T = \pi d_i^2/4$ es el área de la sección transversal del estanque.
 
 - El vapor se modela solo en la dirección vertical (supuesto 6). Su temperatura cambia por tres cosas: la conducción de calor en el vapor, el calor que sube con él y el calor que le entrega la pared seca (Yu et al., 2026):
 
-$$\frac{\partial T_V}{\partial t} = \alpha_V\,\frac{\partial^2 T_V}{\partial z^2} - v_z\,\frac{\partial T_V}{\partial z} + \frac{\alpha_V}{k_V}\,\dot S_{w,V} \tag{25}$$
+$$
+\frac{\partial T_V}{\partial t} = \alpha_V\,\frac{\partial^2 T_V}{\partial z^2} - v_z\,\frac{\partial T_V}{\partial z} + \frac{\alpha_V}{k_V}\,\dot S_{w,V} \qquad (25)
+$$
 
   donde $\alpha_V = k_V/(\rho_V c_{p,V})$ se evalúa a la temperatura promedio del vapor, $\bar T_V$. El calor de la pared seca, $\dot S_{w,V}$, es el de la Ec. (23).
 
 - La velocidad con que sube el vapor sale del balance de masa, sin resolver momentum (supuesto 6):
 
-$$v_z = \frac{4\,\dot B_L}{\pi d_i^2\,\rho_V} \tag{26}$$
+$$
+v_z = \frac{4\,\dot B_L}{\pi d_i^2\,\rho_V} \qquad (26)
+$$
 
 - Condiciones inicial y de borde (Yu et al., 2026):
 
-$$T_V(0,z) = T_L = T_{sat}(P) \tag{27a}$$
+$$
+T_V(0,z) = T_L = T_{sat}(P) \qquad (27a)
+$$
 
-$$T_V(t,0) = T_L = T_{sat}(P) \tag{27b}$$
+$$
+T_V(t,0) = T_L = T_{sat}(P) \qquad (27b)
+$$
 
-$$\frac{\partial T_V}{\partial z}\bigg|_{z=\ell_V} = \frac{q_{roof}}{k_V} \tag{27c}$$
+$$
+\frac{\partial T_V}{\partial z}\bigg|_{z=\ell_V} = \frac{q_{roof}}{k_V} \qquad (27c)
+$$
 
   - (27a): al comienzo el vapor está a la temperatura del líquido.
   - (27b): en la interfaz el vapor está a la temperatura del líquido.
@@ -407,11 +467,15 @@ $$\frac{\partial T_V}{\partial z}\bigg|_{z=\ell_V} = \frac{q_{roof}}{k_V} \tag{2
 
 - El techo no acumula calor y usa el coeficiente $U_{roof}$ (supuesto 16). Sin sol, el flujo de calor es $U_{roof}\,(T_{air} - T_V)$. Con sol, se suma la parte del calor absorbido que entra al techo, que es la fracción $U_{roof}/h_o$:
 
-$$q_{roof} = U_{roof}\,\big[T_{air} - T_V(t,\ell_V)\big] + \frac{U_{roof}}{h_o}\,\alpha_s\,I_{roof}$$
+$$
+q_{roof} = U_{roof}\,\big[T_{air} - T_V(t,\ell_V)\big] + \frac{U_{roof}}{h_o}\,\alpha_s\,I_{roof}
+$$
 
   Sacando $U_{roof}$ como factor común y usando la Ec. (16), queda con $T_{sol,roof}$ en lugar de $T_{air}$:
 
-$$q_{roof} = U_{roof}\,\big[T_{sol,roof} - T_V(t,\ell_V)\big], \qquad \dot Q_{roof} = A_T\,q_{roof} \tag{28}$$
+$$
+q_{roof} = U_{roof}\,\big[T_{sol,roof} - T_V(t,\ell_V)\big], \qquad \dot Q_{roof} = A_T\,q_{roof} \qquad (28)
+$$
 
 - Los casos de la sección 1.6 cambian solo esta condición:
   - **A:** techo aislado, $q_{roof} = 0$.
