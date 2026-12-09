@@ -518,7 +518,7 @@ $\varepsilon_w$, $\eta_w$ y las propiedades de la pared son los valores del caso
 - **Inicio en B y C:** el nodo del techo parte de la condición de borde del techo y no de $T_{sat}$ (Ec. 27a).
 - **Signo de $\dot Q_{L,o}$:** el código lo guarda negativo, es solo una convención de signo.
 
-----------------------------------------------------------------
+
 ## Referencias
 
 - Huerta, F. y Vesovic, V. (2019a). A realistic vapour phase heat transfer model for the weathering of LNG stored in large tanks. *Energy, 174*, 280–291. https://doi.org/10.1016/j.energy.2019.02.174
