@@ -81,7 +81,7 @@ def irradiancia_techo(A, B, C, beta1):
     return I_DN * (sin_b1 + C)
 
 
-def irradiancia_pared(A, B, C, rho_G, beta1): # Revisar, si usar promedio o no, o separar por radiación, en función del tiempo
+def irradiancia_pared(A, B, C, rho_G, beta1): 
     """Irradiancia total sobre la pared vertical I_wall [W/m2], promediada
     sobre toda la circunferencia (modelo axisimétrico).
     Modelo de cielo despejado de Wu et al. (2026), con constantes A, B, C
